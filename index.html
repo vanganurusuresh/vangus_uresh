@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coin Collector</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <main class="game-wrapper" aria-label="Coin Collector Game">
+      <!-- Top HUD -->
+      <header class="hud" id="hud">
+        <div class="hud-stats">
+          <div class="stat-pill stat-score">
+            <span class="stat-label">Score</span>
+            <span class="stat-value" id="scoreValue">0</span>
+          </div>
+          <div class="stat-pill stat-best">
+            <span class="stat-label">Best</span>
+            <span class="stat-value" id="highScoreValue">0</span>
+          </div>
+          <div class="stat-pill stat-level">
+            <span class="stat-label">Speed</span>
+            <span class="stat-value" id="speedValue">1.0x</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="pauseBtn"
+            aria-label="Pause game"
+            title="Pause / Resume (P)"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="pauseIcon">
+              <rect x="6" y="5" width="4" height="14" rx="1.5" />
+              <rect x="14" y="5" width="4" height="14" rx="1.5" />
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon" class="hidden">
+              <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="soundBtn"
+            aria-label="Mute sound"
+            title="Toggle Sound (M)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="soundOnIcon">
+              <path d="M11 5L6 9H3v6h3l5 4V5z" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="soundOffIcon" class="hidden">
+              <path d="M11 5L6 9H3v6h3l5 4V5z" />
+              <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Game Canvas Stage -->
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="gameCanvas" width="480" height="640"></canvas>
+
+        <!-- Start Screen Overlay -->
+        <section class="overlay overlay-visible" id="startOverlay" aria-labelledby="gameTitle">
+          <div class="card start-card">
+            <div class="hero-badge" aria-hidden="true">
+              <span class="badge-coin">$</span>
+            </div>
+            <h1 id="gameTitle" class="game-title">Coin Collector</h1>
+            <p class="subtitle">Catch shining coins, dodge falling bombs, and beat your high score!</p>
+
+            <div class="controls-box">
+              <h2>How to Play</h2>
+              <ul class="controls-list">
+                <li>
+                  <span class="key-group">
+                    <kbd>←</kbd> <kbd>→</kbd>
+                    <span class="or-text">or</span>
+                    <kbd>A</kbd> <kbd>D</kbd>
+                  </span>
+                  <span class="control-desc">Move left &amp; right</span>
+                </li>
+                <li>
+                  <span class="key-group">
+                    <span class="touch-pill">Touch</span>
+                  </span>
+                  <span class="control-desc">Use on-screen arrows on mobile</span>
+                </li>
+              </ul>
+              <div class="legend-row">
+                <span class="legend-item"><span class="dot dot-gold"></span> Coin +10</span>
+                <span class="legend-item"><span class="dot dot-star"></span> Star +30</span>
+                <span class="legend-item"><span class="dot dot-bomb"></span> Bomb / Spike = Game Over</span>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn" id="playBtn">
+              <span>Play Now</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section class="overlay" id="pauseOverlay" aria-labelledby="pauseTitle">
+          <div class="card compact-card">
+            <h2 id="pauseTitle" class="overlay-title">Game Paused</h2>
+            <p class="subtitle">Take a breather! Your coins are waiting.</p>
+            <div class="btn-stack">
+              <button type="button" class="primary-btn" id="resumeBtn">Resume</button>
+              <button type="button" class="secondary-btn" id="pauseRestartBtn">Restart</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section class="overlay" id="gameOverOverlay" aria-labelledby="gameOverTitle">
+          <div class="card gameover-card">
+            <div class="boom-badge" aria-hidden="true">💥</div>
+            <h2 id="gameOverTitle" class="overlay-title danger-text">Game Over!</h2>
+            <div class="new-record-banner hidden" id="newRecordBanner">
+              ★ New High Score! ★
+            </div>
+
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span class="summary-label">Final Score</span>
+                <span class="summary-value" id="finalScoreValue">0</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">High Score</span>
+                <span class="summary-value" id="finalHighScoreValue">0</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Coins Caught</span>
+                <span class="summary-value" id="coinsCaughtValue">0</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Top Speed</span>
+                <span class="summary-value" id="topSpeedValue">1.0x</span>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn" id="restartBtn">
+              <span>Restart Game</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Mobile / Touch Controls -->
+      <footer class="touch-controls" id="touchControls" aria-label="Touch movement controls">
+        <button
+          type="button"
+          class="touch-btn"
+          id="leftTouchBtn"
+          aria-label="Move left"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15.5 5.5L8.5 12l7 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Left</span>
+        </button>
+        <button
+          type="button"
+          class="touch-btn"
+          id="rightTouchBtn"
+          aria-label="Move right"
+        >
+          <span>Right</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.5 5.5l7 6.5-7 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
